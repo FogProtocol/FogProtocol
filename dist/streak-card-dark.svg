@@ -17,7 +17,7 @@
   <line x1="330" y1="32" x2="330" y2="163" stroke="#30363d" stroke-width="1"/>
 
   <!-- Left: Total Contributions (Last 12 Months) -->
-  <text x="82.5" y="88" class="num">109</text>
+  <text x="82.5" y="88" class="num">110</text>
   <text x="82.5" y="122" class="lbl">Total Contributions</text>
   <text x="82.5" y="145" class="sub">Dec 7 - Present</text>
 
@@ -34,7 +34,7 @@
     <path d="M8 5.5 C9.2 7.3 10.4 8.3 10.4 10.2 A2.4 2.4 0 1 1 5.6 10.2 C5.6 8.5 6.8 7.1 8 5.5 Z" fill="#fef9c3"/>
   </g>
   <text x="247.5" y="84" class="cnum">1</text>
-  <text x="247.5" y="138" class="lbl" fill="#f97316">Current Streak</text>
+  <text x="247.5" y="138" class="lbl" fill="#f59e0b">Current Streak</text>
   <text x="247.5" y="160" class="sub">Dec 8 - Dec 8</text>
 
   <!-- Right: Longest Streak -->
