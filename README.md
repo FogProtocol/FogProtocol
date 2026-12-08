@@ -49,15 +49,19 @@ My favourite sanity check for a security scanner is throwing a messy real-world 
 ## 📊 GitHub Stats
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com?user=FogProtocol&theme=github-dark-blue&hide_border=true" alt="FogProtocol GitHub Streaks" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dist/streak-card-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="dist/streak-card.svg">
+    <img alt="FogProtocol GitHub Streaks" src="dist/streak-card-dark.svg">
+  </picture>
 </p>
 
 ## 🔥 Contribution Fire
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FogProtocol/FogProtocol/main/dist/fire-graph-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FogProtocol/FogProtocol/main/dist/fire-graph.svg">
-    <img alt="GitHub contribution fire animation" src="https://raw.githubusercontent.com/FogProtocol/FogProtocol/main/dist/fire-graph.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="dist/fire-graph-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="dist/fire-graph.svg">
+    <img alt="GitHub contribution fire animation" src="dist/fire-graph.svg">
   </picture>
 </p>

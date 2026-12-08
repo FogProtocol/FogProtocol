@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 796 178" width="796" height="178" role="img" aria-label="FogProtocol animated contribution fire graph">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 851 216" width="851" height="216" role="img" aria-label="FogProtocol animated contribution fire graph">
 <defs>
-  <linearGradient id="fireGrad1" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#9a3412"/><stop offset="65%" stop-color="#c2410c"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
-  <linearGradient id="fireGrad2" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#c2410c"/><stop offset="55%" stop-color="#ea580c"/><stop offset="100%" stop-color="#fdba74"/></linearGradient>
-  <linearGradient id="fireGrad3" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ea580c"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fde047"/></linearGradient>
-  <linearGradient id="fireGrad4" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#f97316"/><stop offset="45%" stop-color="#facc15"/><stop offset="100%" stop-color="#fef9c3"/></linearGradient>
-  <radialGradient id="streakGlow" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.75"/><stop offset="55%" stop-color="#f97316" stop-opacity="0.32"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fireGrad1" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#9a3412"/><stop offset="55%" stop-color="#c2410c"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
+  <linearGradient id="fireGrad2" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#c2410c"/><stop offset="50%" stop-color="#ea580c"/><stop offset="100%" stop-color="#fdba74"/></linearGradient>
+  <linearGradient id="fireGrad3" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ea580c"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fde047"/></linearGradient>
+  <linearGradient id="fireGrad4" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#f97316"/><stop offset="40%" stop-color="#facc15"/><stop offset="100%" stop-color="#fef9c3"/></linearGradient>
+  <radialGradient id="streakGlow" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.88"/><stop offset="45%" stop-color="#f97316" stop-opacity="0.45"/><stop offset="100%" stop-color="#ea580c" stop-opacity="0"/></radialGradient>
 </defs>
 <style>
   .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10px; fill: #656d76; }
-  .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2328; }
-  .streak { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #ea580c; }
+  .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; }
+  .streak { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ea580c; }
 </style>
 <rect x="0.5" y="0.5" width="795" height="177" rx="10" fill="#ffffff" stroke="#d0d7de" />
 <g transform="translate(14, 10)"><path d="M7 1 C8.8 4.2 12 6.1 12 9.5 A5 5 0 1 1 2 9.5 C2 7 3.6 5.2 4.7 3.8 C4.9 5.3 5.8 6.1 6.5 6.3 C6 4.4 6.2 2.4 7 1 Z" fill="url(#fireGrad3)"><animateTransform attributeName="transform" type="scale" values="1 1;1.06 0.94;0.96 1.08;1 1" dur="1.4s" repeatCount="indefinite"/></path><path d="M7 5.2 C8.1 7 9.4 8 9.4 9.7 A2.4 2.4 0 1 1 4.6 9.7 C4.6 8.1 5.9 6.8 7 5.2 Z" fill="#fef9c3"/></g>
