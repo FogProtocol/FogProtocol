@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate animated burning-fire contribution graph SVGs and streak card SVGs.
+"""Generate animated golden-yellow contribution fire graph and streak card SVGs.
 
 Queries GitHub's GraphQL API (contributionsCollection) for the given user and
-renders light/dark animated SVGs:
-  - dist/fire-graph.svg & dist/fire-graph-dark.svg (5-shade roaring flames)
-  - dist/streak-card.svg & dist/streak-card-dark.svg (matching streak stats)
+renders light/dark animated SVGs where contribution intensity levels 1..4 share
+a classic golden-yellow flame color and scale distinctly by flame size.
 """
 
 from __future__ import annotations
@@ -47,38 +46,44 @@ LEVEL_MAP = {
     "FOURTH_QUARTILE": 4,
 }
 
+# Size differentiation across GitHub's 4 active intensity levels (1 = low .. 4 = max)
+FLAME_SIZES = {
+    1: {"height": 6.8, "width": 2.6, "aura": 6.2, "sparks": 0, "dur": 1.45},
+    2: {"height": 11.8, "width": 3.8, "aura": 8.4, "sparks": 0, "dur": 1.25},
+    3: {"height": 17.4, "width": 5.0, "aura": 10.8, "sparks": 1, "dur": 1.05},
+    4: {"height": 23.2, "width": 6.4, "aura": 13.6, "sparks": 2, "dur": 0.88},
+}
+
 THEMES = {
     "light": {
         "bg": "#ffffff",
-        "card_bg": "#0d1117",
         "border": "#d0d7de",
         "text": "#1f2328",
         "muted": "#656d76",
-        "accent": "#ea580c",
+        "accent": "#d97706",
         "cell_empty": "#ebedf0",
         "cell_stroke": "#d8dee4",
-        "levels": {
-            1: ("#9a3412", "#c2410c", "#fb923c"),
-            2: ("#c2410c", "#ea580c", "#fdba74"),
-            3: ("#ea580c", "#f59e0b", "#fde047"),
-            4: ("#f97316", "#facc15", "#fef9c3"),
-        },
+        "cell_base": "#d97706",
+        "cell_pulse": "#f59e0b",
+        "flame_bot": "#f59e0b",
+        "flame_mid": "#fbbf24",
+        "flame_top": "#fde047",
+        "flame_core": "#fef9c3",
     },
     "dark": {
         "bg": "#0d1117",
-        "card_bg": "#0d1117",
         "border": "#30363d",
         "text": "#f0f6fc",
         "muted": "#8b949e",
-        "accent": "#fb923c",
+        "accent": "#fbbf24",
         "cell_empty": "#161b22",
         "cell_stroke": "#21262d",
-        "levels": {
-            1: ("#7f1d1d", "#b91c1c", "#f97316"),
-            2: ("#9a3412", "#ea580c", "#fb923c"),
-            3: ("#ea580c", "#f59e0b", "#fde047"),
-            4: ("#f97316", "#facc15", "#fef9c3"),
-        },
+        "cell_base": "#b45309",
+        "cell_pulse": "#f59e0b",
+        "flame_bot": "#f59e0b",
+        "flame_mid": "#fbbf24",
+        "flame_top": "#fde047",
+        "flame_core": "#fef9c3",
     },
 }
 
@@ -113,7 +118,7 @@ def fetch_calendar(username: str, token: str) -> dict:
 
 
 def build_demo_calendar() -> dict:
-    """Generate a deterministic 53-week demo calendar for local preview."""
+    """Generate a deterministic 53-week demo calendar showcasing all 4 flame sizes."""
     today = dt.date.today()
     start = today - dt.timedelta(days=52 * 7 + today.weekday() + 1)
     weeks = []
@@ -132,8 +137,8 @@ def build_demo_calendar() -> dict:
                 level_idx = ((w * 3 + d) % 4) + 1
                 count = level_idx * 2
             elif (w * 7 + d) in (120, 178, 224, 240, 295):
-                level_idx = 2
-                count = 3
+                level_idx = ((w + d) % 4) + 1
+                count = level_idx * 2
             else:
                 level_idx = 0
                 count = 0
@@ -196,7 +201,6 @@ def compute_stats(weeks: list[dict]) -> dict:
         idx -= 1
 
     first_date = all_days[0]["date"] if all_days else ""
-    last_date = all_days[-1]["date"] if all_days else ""
 
     return {
         "current_streak": current,
@@ -207,6 +211,46 @@ def compute_stats(weeks: list[dict]) -> dict:
         "window_range": f"{_fmt_short_date(first_date)} - Present" if first_date else "Last 12 months",
         "best_day": best_day,
     }
+
+
+def _flame_paths(flame_w: float, flame_h: float, *, include_licks: bool) -> tuple[str, str, str]:
+    """Return 3 animation keyframes for a golden-yellow flame silhouette."""
+    if include_licks:
+        d1 = (
+            f"M 0 0 "
+            f"C {-flame_w:.1f} {-flame_h * 0.18:.1f}, {-flame_w * 0.95:.1f} {-flame_h * 0.60:.1f}, {-flame_w * 0.25:.1f} {-flame_h * 0.78:.1f} "
+            f"C {-flame_w * 0.14:.1f} {-flame_h * 0.92:.1f}, 0 {-flame_h:.1f}, 0 {-flame_h:.1f} "
+            f"C {flame_w * 0.42:.1f} {-flame_h * 0.78:.1f}, {flame_w * 0.95:.1f} {-flame_h * 0.56:.1f}, {flame_w:.1f} {-flame_h * 0.18:.1f} "
+            f"C {flame_w * 0.65:.1f} {-flame_h * 0.04:.1f}, 0 0, 0 0 Z"
+        )
+        d2 = (
+            f"M 0 0 "
+            f"C {-flame_w * 1.12:.1f} {-flame_h * 0.22:.1f}, {-flame_w * 0.70:.1f} {-flame_h * 0.65:.1f}, {-flame_w * 0.30:.1f} {-flame_h * 0.88:.1f} "
+            f"C {-flame_w * 0.08:.1f} {-flame_h * 1.05:.1f}, -1.1 {-flame_h * 1.14:.1f}, -1.1 {-flame_h * 1.14:.1f} "
+            f"C {flame_w * 0.40:.1f} {-flame_h * 0.84:.1f}, {flame_w * 1.04:.1f} {-flame_h * 0.54:.1f}, {flame_w * 0.95:.1f} {-flame_h * 0.18:.1f} "
+            f"C {flame_w * 0.60:.1f} {-flame_h * 0.04:.1f}, 0 0, 0 0 Z"
+        )
+        d3 = (
+            f"M 0 0 "
+            f"C {-flame_w * 0.95:.1f} {-flame_h * 0.18:.1f}, {-flame_w * 0.85:.1f} {-flame_h * 0.58:.1f}, {-flame_w * 0.14:.1f} {-flame_h * 0.82:.1f} "
+            f"C {flame_w * 0.10:.1f} {-flame_h * 0.98:.1f}, 1.2 {-flame_h * 1.10:.1f}, 1.2 {-flame_h * 1.10:.1f} "
+            f"C {flame_w * 0.65:.1f} {-flame_h * 0.78:.1f}, {flame_w * 1.10:.1f} {-flame_h * 0.50:.1f}, {flame_w * 1.02:.1f} {-flame_h * 0.20:.1f} "
+            f"C {flame_w * 0.65:.1f} {-flame_h * 0.04:.1f}, 0 0, 0 0 Z"
+        )
+    else:
+        d1 = (
+            f"M 0 0 C {-flame_w:.1f} {-flame_h * 0.28:.1f}, {-flame_w * 0.78:.1f} {-flame_h * 0.72:.1f}, 0 {-flame_h:.1f} "
+            f"C {flame_w * 0.78:.1f} {-flame_h * 0.72:.1f}, {flame_w:.1f} {-flame_h * 0.28:.1f}, 0 0 Z"
+        )
+        d2 = (
+            f"M 0 0 C {-flame_w * 1.10:.1f} {-flame_h * 0.30:.1f}, {-flame_w * 0.55:.1f} {-flame_h * 0.76:.1f}, -0.7 {-flame_h * 1.12:.1f} "
+            f"C {flame_w * 0.68:.1f} {-flame_h * 0.72:.1f}, {flame_w * 0.95:.1f} {-flame_h * 0.26:.1f}, 0 0 Z"
+        )
+        d3 = (
+            f"M 0 0 C {-flame_w * 0.95:.1f} {-flame_h * 0.26:.1f}, {-flame_w * 0.68:.1f} {-flame_h * 0.72:.1f}, 0.7 {-flame_h * 1.08:.1f} "
+            f"C {flame_w * 0.55:.1f} {-flame_h * 0.76:.1f}, {flame_w * 1.10:.1f} {-flame_h * 0.30:.1f}, 0 0 Z"
+        )
+    return d1, d2, d3
 
 
 def render_fire_svg(calendar: dict, theme_name: str, username: str) -> str:
@@ -221,40 +265,25 @@ def render_fire_svg(calendar: dict, theme_name: str, username: str) -> str:
 
     cell = 11
     x_step = 15
-    y_step = 18  # Extra vertical headroom so flames leap cleanly out of each box
+    y_step = 24  # Generous vertical headroom so Level 1..4 flames scale distinctly
     pad_left = 38
-    pad_top = 56
+    pad_top = 60
     num_weeks = len(weeks)
     width = pad_left + num_weeks * x_step + 18
-    height = pad_top + 7 * y_step + 34
+    height = pad_top + 7 * y_step + 40
 
     parts: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{username} animated contribution fire graph">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{username} animated golden contribution fire graph">',
         "<defs>",
-        '  <linearGradient id="fireGrad1" x1="0" y1="1" x2="0" y2="0">'
-        f'<stop offset="0%" stop-color="{theme["levels"][1][0]}"/>'
-        f'<stop offset="55%" stop-color="{theme["levels"][1][1]}"/>'
-        f'<stop offset="100%" stop-color="{theme["levels"][1][2]}"/>'
+        '  <linearGradient id="goldFlame" x1="0" y1="1" x2="0" y2="0">'
+        f'<stop offset="0%" stop-color="{theme["flame_bot"]}"/>'
+        f'<stop offset="48%" stop-color="{theme["flame_mid"]}"/>'
+        f'<stop offset="100%" stop-color="{theme["flame_top"]}"/>'
         "</linearGradient>",
-        '  <linearGradient id="fireGrad2" x1="0" y1="1" x2="0" y2="0">'
-        f'<stop offset="0%" stop-color="{theme["levels"][2][0]}"/>'
-        f'<stop offset="50%" stop-color="{theme["levels"][2][1]}"/>'
-        f'<stop offset="100%" stop-color="{theme["levels"][2][2]}"/>'
-        "</linearGradient>",
-        '  <linearGradient id="fireGrad3" x1="0" y1="1" x2="0" y2="0">'
-        f'<stop offset="0%" stop-color="{theme["levels"][3][0]}"/>'
-        f'<stop offset="45%" stop-color="{theme["levels"][3][1]}"/>'
-        f'<stop offset="100%" stop-color="{theme["levels"][3][2]}"/>'
-        "</linearGradient>",
-        '  <linearGradient id="fireGrad4" x1="0" y1="1" x2="0" y2="0">'
-        f'<stop offset="0%" stop-color="{theme["levels"][4][0]}"/>'
-        f'<stop offset="40%" stop-color="{theme["levels"][4][1]}"/>'
-        f'<stop offset="100%" stop-color="{theme["levels"][4][2]}"/>'
-        "</linearGradient>",
-        '  <radialGradient id="streakGlow" cx="50%" cy="45%" r="55%">'
+        '  <radialGradient id="goldGlow" cx="50%" cy="45%" r="55%">'
         '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.88"/>'
-        '<stop offset="45%" stop-color="#f97316" stop-opacity="0.45"/>'
-        '<stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>'
+        '<stop offset="50%" stop-color="#fbbf24" stop-opacity="0.40"/>'
+        '<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>'
         "</radialGradient>",
         "</defs>",
         "<style>",
@@ -265,13 +294,13 @@ def render_fire_svg(calendar: dict, theme_name: str, username: str) -> str:
         f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="10" fill="{theme["bg"]}" stroke="{theme["border"]}" />',
     ]
 
-    # Header bar: animated flame + rolling 365-day total + peak + streak
+    # Header bar
     parts.append(
         '<g transform="translate(14, 10)">'
-        '<path d="M8 0.5 C10.4 4.4 14 6.6 14 10.6 A6 6 0 1 1 2 10.6 C2 7.6 3.8 5.6 5.2 4 C5.5 5.8 6.5 6.8 7.3 7 C6.7 4.7 7 2.2 8 0.5 Z" fill="url(#fireGrad3)">'
+        '<path d="M8 0.5 C10.4 4.4 14 6.6 14 10.6 A6 6 0 1 1 2 10.6 C2 7.6 3.8 5.6 5.2 4 C5.5 5.8 6.5 6.8 7.3 7 C6.7 4.7 7 2.2 8 0.5 Z" fill="url(#goldFlame)">'
         '<animateTransform attributeName="transform" type="scale" values="1 1;1.07 0.93;0.95 1.09;1 1" dur="1.3s" repeatCount="indefinite"/>'
         "</path>"
-        '<path d="M8 5.5 C9.3 7.6 10.8 8.8 10.8 10.9 A2.8 2.8 0 1 1 5.2 10.9 C5.2 9 6.7 7.4 8 5.5 Z" fill="#fef9c3"/>'
+        f'<path d="M8 5.5 C9.3 7.6 10.8 8.8 10.8 10.9 A2.8 2.8 0 1 1 5.2 10.9 C5.2 9 6.7 7.4 8 5.5 Z" fill="{theme["flame_core"]}"/>'
         "</g>"
     )
     best_note = (
@@ -298,7 +327,7 @@ def render_fire_svg(calendar: dict, theme_name: str, username: str) -> str:
         month = int(first_day.split("-")[1])
         if month != last_month and w_idx < num_weeks - 1:
             mx = pad_left + w_idx * x_step
-            parts.append(f'<text x="{mx}" y="{pad_top - 14}" class="label">{MONTH_NAMES[month]}</text>')
+            parts.append(f'<text x="{mx}" y="{pad_top - 16}" class="label">{MONTH_NAMES[month]}</text>')
             last_month = month
 
     # Day labels
@@ -306,7 +335,7 @@ def render_fire_svg(calendar: dict, theme_name: str, username: str) -> str:
         ly = pad_top + row_idx * y_step + 9
         parts.append(f'<text x="10" y="{ly}" class="label">{label}</text>')
 
-    # Cells + tall roaring flames
+    # Cells + single golden-yellow flame scaled by intensity level 1..4
     for w_idx, week in enumerate(weeks):
         for day in week["contributionDays"]:
             date_obj = dt.date.fromisoformat(day["date"])
@@ -325,123 +354,102 @@ def render_fire_svg(calendar: dict, theme_name: str, username: str) -> str:
                 )
                 continue
 
-            base_col, mid_col, tip_col = theme["levels"][lvl]
-            dur = max(0.75, 1.45 - lvl * 0.14)
+            spec = FLAME_SIZES[lvl]
+            dur = spec["dur"]
             delay = round(((w_idx * 0.17 + row_idx * 0.11) % 1.2), 2)
+            flame_h = spec["height"] + (1.5 if is_streak and lvl < 4 else 0.0)
+            flame_w = spec["width"]
+            aura_r = spec["aura"] + (1.5 if is_streak else 0.0)
 
-            # Warm aura behind active cells
+            # Warm golden halo scaled to flame size
             cx = x + cell / 2
-            cy = y + cell / 2 - 2
-            aura_r = 12.5 if is_streak else (8.5 + lvl * 0.9)
+            cy = y + cell / 2 - flame_h * 0.25
             parts.append(
-                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{aura_r:.1f}" fill="url(#streakGlow)">'
-                f'<animate attributeName="opacity" values="0.45;1;0.55;0.45" dur="{dur:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
+                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{aura_r:.1f}" fill="url(#goldGlow)">'
+                f'<animate attributeName="opacity" values="0.45;0.95;0.55;0.45" dur="{dur:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
                 "</circle>"
             )
 
-            # Base glowing ember cell
+            # Base golden ember cell
             parts.append(
-                f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{base_col}">'
-                f'<animate attributeName="fill" values="{base_col};{mid_col};{base_col}" dur="{dur + 0.35:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
+                f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{theme["cell_base"]}">'
+                f'<animate attributeName="fill" values="{theme["cell_base"]};{theme["cell_pulse"]};{theme["cell_base"]}" dur="{dur + 0.35:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
                 f"<title>{tooltip}</title></rect>"
             )
 
-            # Tall animated flame leaping ABOVE the cell box
+            # Single golden-yellow flame scaled by intensity level
             bx = x + cell / 2
             by = y + cell - 0.5
-            flame_h = 12.5 + lvl * 2.5 + (3.5 if is_streak else 0.0)
-            flame_w = 5.2 + lvl * 0.55
-
-            # Side lick + main flame silhouette
-            d1 = (
-                f"M 0 0 "
-                f"C {-flame_w:.1f} {-flame_h * 0.20:.1f}, {-flame_w * 0.95:.1f} {-flame_h * 0.62:.1f}, {-flame_w * 0.25:.1f} {-flame_h * 0.78:.1f} "
-                f"C {-flame_w * 0.15:.1f} {-flame_h * 0.92:.1f}, 0 {-flame_h:.1f}, 0 {-flame_h:.1f} "
-                f"C {flame_w * 0.45:.1f} {-flame_h * 0.78:.1f}, {flame_w * 0.95:.1f} {-flame_h * 0.58:.1f}, {flame_w:.1f} {-flame_h * 0.20:.1f} "
-                f"C {flame_w * 0.65:.1f} {-flame_h * 0.05:.1f}, 0 0, 0 0 Z"
-            )
-            d2 = (
-                f"M 0 0 "
-                f"C {-flame_w * 1.15:.1f} {-flame_h * 0.24:.1f}, {-flame_w * 0.70:.1f} {-flame_h * 0.66:.1f}, {-flame_w * 0.30:.1f} {-flame_h * 0.88:.1f} "
-                f"C {-flame_w * 0.08:.1f} {-flame_h * 1.05:.1f}, -1.2 {-flame_h * 1.16:.1f}, -1.2 {-flame_h * 1.16:.1f} "
-                f"C {flame_w * 0.40:.1f} {-flame_h * 0.85:.1f}, {flame_w * 1.05:.1f} {-flame_h * 0.55:.1f}, {flame_w * 0.95:.1f} {-flame_h * 0.20:.1f} "
-                f"C {flame_w * 0.60:.1f} {-flame_h * 0.05:.1f}, 0 0, 0 0 Z"
-            )
-            d3 = (
-                f"M 0 0 "
-                f"C {-flame_w * 0.95:.1f} {-flame_h * 0.20:.1f}, {-flame_w * 0.85:.1f} {-flame_h * 0.60:.1f}, {-flame_w * 0.15:.1f} {-flame_h * 0.82:.1f} "
-                f"C {flame_w * 0.10:.1f} {-flame_h * 0.98:.1f}, 1.3 {-flame_h * 1.12:.1f}, 1.3 {-flame_h * 1.12:.1f} "
-                f"C {flame_w * 0.65:.1f} {-flame_h * 0.80:.1f}, {flame_w * 1.12:.1f} {-flame_h * 0.52:.1f}, {flame_w * 1.02:.1f} {-flame_h * 0.22:.1f} "
-                f"C {flame_w * 0.65:.1f} {-flame_h * 0.05:.1f}, 0 0, 0 0 Z"
-            )
+            d1, d2, d3 = _flame_paths(flame_w, flame_h, include_licks=(lvl >= 3))
 
             parts.append(
                 f'<g transform="translate({bx:.1f} {by:.1f})">'
                 f"<title>{tooltip}</title>"
-                f'<path d="{d1}" fill="url(#fireGrad{lvl})">'
+                f'<path d="{d1}" fill="url(#goldFlame)">'
                 f'<animate attributeName="d" values="{d1};{d2};{d3};{d1}" dur="{dur:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
                 "</path>"
             )
 
-            # Bright inner yellow/white-hot core
-            ih = flame_h * 0.62
-            iw = flame_w * 0.54
-            id1 = f"M 0 -0.5 C {-iw:.1f} {-ih * 0.28:.1f}, {-iw * 0.7:.1f} {-ih * 0.72:.1f}, 0 {-ih:.1f} C {iw * 0.7:.1f} {-ih * 0.72:.1f}, {iw:.1f} {-ih * 0.28:.1f}, 0 -0.5 Z"
-            id2 = f"M 0 -0.5 C {-iw * 1.12:.1f} {-ih * 0.30:.1f}, {-iw * 0.45:.1f} {-ih * 0.76:.1f}, 0.7 {-ih * 1.14:.1f} C {iw * 0.55:.1f} {-ih * 0.72:.1f}, {iw * 0.95:.1f} {-ih * 0.26:.1f}, 0 -0.5 Z"
+            # Bright golden-white inner core (scales proportionally with flame size)
+            ih = flame_h * 0.56
+            iw = flame_w * 0.52
+            id1, id2, id3 = _flame_paths(iw, ih, include_licks=False)
             parts.append(
-                f'<path d="{id1}" fill="{tip_col}" opacity="0.94">'
-                f'<animate attributeName="d" values="{id1};{id2};{id1}" dur="{dur * 0.8:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
+                f'<path d="{id1}" fill="{theme["flame_core"]}" opacity="0.92">'
+                f'<animate attributeName="d" values="{id1};{id2};{id3};{id1}" dur="{dur * 0.8:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
                 "</path>"
             )
 
-            # Rising ember sparks on level >= 2 or streak cells
-            if lvl >= 2 or is_streak:
+            # Rising golden sparks for higher intensity flames (levels 3 & 4)
+            if spec["sparks"] >= 1:
                 parts.append(
-                    f'<circle cx="-1.3" cy="{-flame_h * 0.65:.1f}" r="1.2" fill="#fef08a">'
-                    f'<animate attributeName="cy" values="{-flame_h * 0.55:.1f};{-flame_h * 1.45:.1f}" dur="{dur * 1.2:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
+                    f'<circle cx="-1.3" cy="{-flame_h * 0.65:.1f}" r="1.15" fill="{theme["flame_core"]}">'
+                    f'<animate attributeName="cy" values="{-flame_h * 0.55:.1f};{-flame_h * 1.40:.1f}" dur="{dur * 1.2:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
                     f'<animate attributeName="opacity" values="0.95;0" dur="{dur * 1.2:.2f}s" begin="{delay}s" repeatCount="indefinite"/>'
                     "</circle>"
                 )
-            if lvl >= 3 or is_streak:
+            if spec["sparks"] >= 2:
                 parts.append(
-                    f'<circle cx="1.6" cy="{-flame_h * 0.45:.1f}" r="1.0" fill="#fb923c">'
-                    f'<animate attributeName="cy" values="{-flame_h * 0.40:.1f};{-flame_h * 1.35:.1f}" dur="{dur * 1.05:.2f}s" begin="{(delay + 0.35) % 1.2:.2f}s" repeatCount="indefinite"/>'
+                    f'<circle cx="1.8" cy="{-flame_h * 0.45:.1f}" r="1.05" fill="{theme["flame_top"]}">'
+                    f'<animate attributeName="cy" values="{-flame_h * 0.40:.1f};{-flame_h * 1.30:.1f}" dur="{dur * 1.05:.2f}s" begin="{(delay + 0.35) % 1.2:.2f}s" repeatCount="indefinite"/>'
                     f'<animate attributeName="opacity" values="0.9;0" dur="{dur * 1.05:.2f}s" begin="{(delay + 0.35) % 1.2:.2f}s" repeatCount="indefinite"/>'
                     "</circle>"
                 )
 
             parts.append("</g>")
 
-    # Legend
-    legend_y = height - 20
+    # Legend: empty cell + 4 golden-yellow flames growing in size (Less -> More)
+    legend_y = height - 16
     lx = width - 134
-    parts.append(f'<text x="{lx - 28}" y="{legend_y + 9}" class="label">Less</text>')
-    legend_colors = [
-        theme["cell_empty"],
-        theme["levels"][1][1],
-        theme["levels"][2][1],
-        theme["levels"][3][1],
-        theme["levels"][4][2],
-    ]
-    for idx, col in enumerate(legend_colors):
-        cx = lx + idx * 14
+    parts.append(f'<text x="{lx - 28}" y="{legend_y - 1}" class="label">Less</text>')
+    parts.append(
+        f'<rect x="{lx}" y="{legend_y - 10}" width="10" height="10" rx="2" fill="{theme["cell_empty"]}" stroke="{theme["cell_stroke"]}" stroke-width="0.5"/>'
+    )
+    for lvl in (1, 2, 3, 4):
+        cx = lx + 7 + lvl * 15
+        lh = 5.5 + lvl * 2.7
+        lw = 2.0 + lvl * 0.75
+        ld1, _, _ = _flame_paths(lw, lh, include_licks=(lvl >= 3))
         parts.append(
-            f'<rect x="{cx}" y="{legend_y}" width="10" height="10" rx="2" fill="{col}" stroke="{theme["cell_stroke"]}" stroke-width="0.5"/>'
+            f'<g transform="translate({cx:.1f} {legend_y})">'
+            f'<path d="{ld1}" fill="url(#goldFlame)"/>'
+            f'<path d="{_flame_paths(lw * 0.5, lh * 0.54, include_licks=False)[0]}" fill="{theme["flame_core"]}" opacity="0.9"/>'
+            "</g>"
         )
-    parts.append(f'<text x="{lx + 74}" y="{legend_y + 9}" class="label">More</text>')
+    parts.append(f'<text x="{lx + 82}" y="{legend_y - 1}" class="label">More</text>')
 
     parts.append("</svg>")
     return "\n".join(parts)
 
 
 def render_streak_card_svg(calendar: dict, theme_name: str, username: str) -> str:
-    """Render a 3-column GitHub streak card matching the circular-flame widget style."""
+    """Render a 3-column GitHub streak card matching the golden-yellow flame palette."""
     is_dark = theme_name == "dark"
     bg = "#0d1117" if is_dark else "#ffffff"
     border = "#30363d" if is_dark else "#d0d7de"
     divider = "#30363d" if is_dark else "#e2e8f0"
-    num_col = "#38bdf8" if is_dark else "#0969da"
-    ring_col = "#f97316"
+    num_col = "#fbbf24" if is_dark else "#d97706"
+    ring_col = "#f59e0b"
     ring_track = "#334155" if is_dark else "#e2e8f0"
     label_col = "#f0f6fc" if is_dark else "#1f2328"
     sub_col = "#8b949e" if is_dark else "#656d76"
@@ -458,9 +466,9 @@ def render_streak_card_svg(calendar: dict, theme_name: str, username: str) -> st
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{username} GitHub streak stats">
   <defs>
     <linearGradient id="ringFire" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#ea580c"/>
-      <stop offset="55%" stop-color="#f59e0b"/>
-      <stop offset="100%" stop-color="#fef08a"/>
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="55%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#fde047"/>
     </linearGradient>
   </defs>
   <style>
@@ -478,7 +486,7 @@ def render_streak_card_svg(calendar: dict, theme_name: str, username: str) -> st
   <text x="82.5" y="122" class="lbl">Total Contributions</text>
   <text x="82.5" y="145" class="sub">{win_range}</text>
 
-  <!-- Center: Current Streak with animated flame -->
+  <!-- Center: Current Streak with animated golden flame -->
   <circle cx="247.5" cy="74" r="38" fill="none" stroke="{ring_track}" stroke-width="4.5"/>
   <circle cx="247.5" cy="74" r="38" fill="none" stroke="{ring_col}" stroke-width="4.5" stroke-dasharray="205 240" stroke-linecap="round" transform="rotate(-70 247.5 74)">
     <animate attributeName="stroke-opacity" values="0.7;1;0.7" dur="1.6s" repeatCount="indefinite"/>
@@ -503,7 +511,7 @@ def render_streak_card_svg(calendar: dict, theme_name: str, username: str) -> st
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate animated fire contribution and streak SVGs")
+    parser = argparse.ArgumentParser(description="Generate animated golden fire contribution and streak SVGs")
     parser.add_argument("--user", default="FogProtocol", help="GitHub username")
     parser.add_argument("--out-dir", default="dist", help="Output directory")
     parser.add_argument("--demo", action="store_true", help="Use demo calendar data instead of GitHub API")
@@ -535,7 +543,7 @@ def main() -> int:
     (out_dir / "streak-card-dark.svg").write_text(
         render_streak_card_svg(calendar, "dark", args.user), encoding="utf-8"
     )
-    print(f"Generated fire-graph and streak-card SVGs in {out_dir}")
+    print(f"Generated golden fire-graph and streak-card SVGs in {out_dir}")
     return 0
 
 

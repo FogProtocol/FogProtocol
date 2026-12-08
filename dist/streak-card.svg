@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495 195" width="495" height="195" role="img" aria-label="FogProtocol GitHub streak stats">
   <defs>
     <linearGradient id="ringFire" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#ea580c"/>
-      <stop offset="55%" stop-color="#f59e0b"/>
-      <stop offset="100%" stop-color="#fef08a"/>
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="55%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#fde047"/>
     </linearGradient>
   </defs>
   <style>
-    .num { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #0969da; text-anchor: middle; }
+    .num { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #d97706; text-anchor: middle; }
     .cnum { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
     .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 600; fill: #1f2328; text-anchor: middle; }
     .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #656d76; text-anchor: middle; }
@@ -21,9 +21,9 @@
   <text x="82.5" y="122" class="lbl">Total Contributions</text>
   <text x="82.5" y="145" class="sub">Dec 7 - Present</text>
 
-  <!-- Center: Current Streak with animated flame -->
+  <!-- Center: Current Streak with animated golden flame -->
   <circle cx="247.5" cy="74" r="38" fill="none" stroke="#e2e8f0" stroke-width="4.5"/>
-  <circle cx="247.5" cy="74" r="38" fill="none" stroke="#f97316" stroke-width="4.5" stroke-dasharray="205 240" stroke-linecap="round" transform="rotate(-70 247.5 74)">
+  <circle cx="247.5" cy="74" r="38" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-dasharray="205 240" stroke-linecap="round" transform="rotate(-70 247.5 74)">
     <animate attributeName="stroke-opacity" values="0.7;1;0.7" dur="1.6s" repeatCount="indefinite"/>
   </circle>
   <g transform="translate(239.5, 25)">
