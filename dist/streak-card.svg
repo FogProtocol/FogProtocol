@@ -17,9 +17,9 @@
   <line x1="330" y1="32" x2="330" y2="163" stroke="#e2e8f0" stroke-width="1"/>
 
   <!-- Left: Total Contributions (Last 12 Months) -->
-  <text x="82.5" y="88" class="num">113</text>
+  <text x="82.5" y="88" class="num">114</text>
   <text x="82.5" y="122" class="lbl">Total Contributions</text>
-  <text x="82.5" y="145" class="sub">Dec 7 - Present</text>
+  <text x="82.5" y="145" class="sub">Dec 14 - Present</text>
 
   <!-- Center: Current Streak with animated golden flame -->
   <circle cx="247.5" cy="74" r="38" fill="none" stroke="#e2e8f0" stroke-width="4.5"/>
