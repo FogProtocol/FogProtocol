@@ -1,6 +1,6 @@
-<img src="cosmos.svg" align="right" width="36%" alt="Animated deep-space cosmos with a ringed planet, twinkling stars, and an orbiting ember moon">
+<img src="cosmos.svg" align="right" width="36%" alt="Animated deep-field cosmos with multi-layer drifting galaxies, rotating spirals, and shimmering stars">
 
-<img src="greeting.svg" width="58%" alt="hey, i’m gagan.">
+<img src="greeting.svg" width="58%" alt="hello, i’m gagan.">
 
 ### I dissect binaries, build security tooling, and explore cyber reasoning systems.
 
